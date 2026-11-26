@@ -1,0 +1,13 @@
+[project]
+name = "warhammer-empire"
+version = "0.1.0"
+description = "A Warhammer 40K galactic strategy game: 4X empire building + real-time fleet battles"
+requires-python = ">=3.12"
+dependencies = ["pygame-ce>=2.5.0"]
+
+[project.scripts]
+warhammer-empire = "main:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
