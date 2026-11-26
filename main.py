@@ -40,6 +40,17 @@ def main():
             state = engine.load_game(fh.read())
     else:
         state = engine.new_game(seed=seed)
+    if "--2d" not in sys.argv:
+        try:
+            from whempire.view3d import run_3d
+            run_3d(state, demo_battle="--battle-demo" in sys.argv,
+                   closeup="--closeup" in sys.argv)
+            return
+        except Exception as exc:  # pragma: no cover - depends on GPU/driver
+            print("3D renderer unavailable (%s); falling back to 2D." % exc)
+            pygame.display.set_mode((WIN_W, WIN_H))
+            screen = pygame.display.get_surface()
+
     ui = GameUI(screen, state)
 
     clock = pygame.time.Clock()
