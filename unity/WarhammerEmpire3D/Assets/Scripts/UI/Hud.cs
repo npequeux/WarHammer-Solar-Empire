@@ -307,8 +307,8 @@ namespace WarhammerEmpire
                 "",
                 "WARFARE",
                 "Select one of your fleets, press MOVE FLEET, then click a destination system.",
-                "Attacking an enemy world opens a real-time 3D fleet action. Right-click focus fire is",
-                "available in the 2D renderer; the 3D battle auto-targets and uses AUTO-RESOLVE.",
+                "Attacking an enemy world opens a real-time 3D fleet action. Left-click one of your",
+                "ships, then right-click an enemy to focus fire. AUTO-RESOLVE skips the fighting.",
                 "Captured worlds lose a building level. Destroy every rival world to win."
             };
             float y = 126;
@@ -341,6 +341,10 @@ namespace WarhammerEmpire
         void DrawBattleHud()
         {
             var b = Controller.Battle;
+            if (UnityEngine.Input.GetMouseButtonDown(0))
+                b.SelectAt(UnityEngine.Input.mousePosition);
+            if (UnityEngine.Input.GetMouseButtonDown(1))
+                b.FocusAt(UnityEngine.Input.mousePosition);
             Rect(0, 0, W, 52, new Color(0.045f, 0.06f, 0.10f, 0.98f));
             GUI.Label(new Rect(20, 12, 300, 28), "TACTICAL ENGAGEMENT", _header);
             GUI.Label(new Rect(240, 14, 220, 22),
@@ -360,7 +364,21 @@ namespace WarhammerEmpire
             GUI.Label(new Rect(W / 2 - 260, H - 30, 520, 20),
                 "Real-time 3D fleet action  ·  ships auto-target  ·  ESC toggles speed",
                 _small);
-            // Hull bars.
+            // Faction banners.
+            Rect(16, 60, 300, 46, new Color(0.04f, 0.05f, 0.09f, 0.75f));
+            Rect(W - 316, 60, 300, 46, new Color(0.04f, 0.05f, 0.09f, 0.75f));
+            var atkFaction = GameData.Factions[b.Event.Attacker];
+            var defFaction = GameData.Factions[b.Event.Defender];
+            GUIStyle atkStyle = new GUIStyle(_header);
+            atkStyle.normal.textColor = atkFaction.Color;
+            GUIStyle defStyle = new GUIStyle(_header);
+            defStyle.normal.textColor = defFaction.Color;
+            GUI.Label(new Rect(28, 68, 280, 22), atkFaction.Name.ToUpper(), atkStyle);
+            GUI.Label(new Rect(28, 88, 280, 16), atkFaction.Motto, _small);
+            GUI.Label(new Rect(W - 304, 68, 280, 22), defFaction.Name.ToUpper(), defStyle);
+            GUI.Label(new Rect(W - 304, 88, 280, 16), defFaction.Motto, _small);
+
+            // Hull and shield bars floating over each ship.
             foreach (var s in b.Ships)
             {
                 if (s.Hull <= 0) continue;
@@ -368,13 +386,16 @@ namespace WarhammerEmpire
                 if (p.z <= 0) continue;
                 float sx = Screen.width / W, sy = Screen.height / H;
                 float x = p.x / sx, y = H - p.y / sy;
-                Rect(x - 23, y - 40, 46, 6, new Color(0.03f, 0.04f, 0.07f));
                 Color c = s.Side == "attacker" ? new Color(0.35f, 0.85f, 0.45f)
                     : new Color(0.95f, 0.35f, 0.32f);
-                Rect(x - 23, y - 40, 46 * Mathf.Clamp01(s.Hull / s.MaxHull), 6, c);
+                Rect(x - 25, y - 44, 52, 9, new Color(0.02f, 0.03f, 0.06f, 0.9f));
+                Rect(x - 24, y - 43, 50 * Mathf.Clamp01(s.Hull / s.MaxHull), 7, c);
                 if (s.MaxShield > 0)
-                    Rect(x - 23, y - 48, 46 * Mathf.Clamp01(s.Shield / s.MaxShield), 3,
+                    Rect(x - 24, y - 52, 50 * Mathf.Clamp01(s.Shield / s.MaxShield), 4,
                         new Color(0.35f, 0.7f, 1f));
+                if (s.Selected)
+                    GUI.Label(new Rect(x - 70, y - 70, 140, 18),
+                        GameData.Ships[s.Type].Name.ToUpper(), _header);
             }
         }
 

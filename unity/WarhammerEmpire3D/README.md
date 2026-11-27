@@ -23,7 +23,9 @@ pipeline is used, and every visual is generated procedurally at runtime.
   (`Assets/Shaders`).
 - Civilization layer: building queues, technology tree, production, research, AI.
 - Sins-style warfare: fleets move along lanes; entering an occupied world opens a
-  real-time 3D fleet battle with moving ships, lasers, hull/shield bars and
+  real-time 3D fleet battle with engine wakes, shield bubbles, double-layer laser
+  beams, impact flashes, explosions, dynamic camera framing, selectable ships,
+  right-click focus fire and auto-resolve.
   auto-resolve.
 
 ## Controls

@@ -11,7 +11,22 @@ namespace WarhammerEmpire
         static readonly Dictionary<string, Mesh> ShipCache =
             new Dictionary<string, Mesh>();
         static Texture2D _glow, _nebula;
-        static Mesh _sphere, _starfield;
+        static Mesh _sphere, _starfield, _quad;
+
+        public static Mesh Quad()
+        {
+            if (_quad != null) return _quad;
+            _quad = new Mesh();
+            _quad.vertices = new[]
+            {
+                new Vector3(-0.5f, -0.5f, 0), new Vector3(0.5f, -0.5f, 0),
+                new Vector3(0.5f, 0.5f, 0), new Vector3(-0.5f, 0.5f, 0)
+            };
+            _quad.uv = new[] { Vector2.zero, Vector2.right, Vector2.one, Vector2.up };
+            _quad.triangles = new[] { 0, 1, 2, 0, 2, 3 };
+            _quad.RecalculateNormals();
+            return _quad;
+        }
 
         // ------------------------------------------------------------ noise
         static float Hash(int x, int y, int seed)

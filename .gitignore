@@ -3,5 +3,6 @@ __pycache__/
 *.pyc
 shots/
 assets/generated/
-save.json
+dist/
+build/
 *.egg-info/
