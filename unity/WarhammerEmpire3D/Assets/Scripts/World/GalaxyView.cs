@@ -161,8 +161,10 @@ namespace WarhammerEmpire
                 planet.transform.localScale = Vector3.one * p.Size;
                 planet.AddComponent<MeshFilter>().sharedMesh = _sphere;
                 var pm = new Material(_planetMat);
+                int typeIndex = GameData.PlanetTypes.ToList()
+                    .FindIndex(t => t[0] == p.Type);
                 pm.mainTexture = ProceduralAssets.PlanetTexture(p.Type, p.Color,
-                    s.Id * 13 + k * 7 + 100);
+                    100 + Mathf.Max(0, typeIndex) * 13);
                 pm.SetVector("_LightDir", new Vector4(0.5f, 0.7f, 0.3f, 0));
                 pm.SetColor("_Atmosphere", p.Color);
                 planet.AddComponent<MeshRenderer>().sharedMaterial = pm;

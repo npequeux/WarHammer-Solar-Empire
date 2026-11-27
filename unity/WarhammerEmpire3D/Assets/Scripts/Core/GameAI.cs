@@ -53,9 +53,10 @@ namespace WarhammerEmpire
                 if (budget <= 0 || s.Queue.Count >= 3) continue;
                 int transports = st.EmpireFleets(fid)
                     .Sum(f => f.Ships.GetValueOrDefault("transport", 0));
+                var unlocked = new[] { "titan", "battleship", "carrier", "cruiser", "frigate" }
+                    .Where(sh => st.ShipUnlocked(fid, sh)).ToList();
                 string pick = transports < 2 ? "transport"
-                    : new[] { "titan", "battleship", "carrier", "cruiser", "frigate" }
-                        .FirstOrDefault(sh => st.ShipUnlocked(fid, sh), "frigate");
+                    : (unlocked.Count > 0 ? unlocked[0] : "frigate");
                 if (budget < GameData.Ships[pick].Cost) pick = "frigate";
                 string why;
                 if (st.QueueShip(fid, s.Id, pick, out why)) budget -= GameData.Ships[pick].Cost;

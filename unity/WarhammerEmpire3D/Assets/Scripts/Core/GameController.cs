@@ -93,7 +93,7 @@ namespace WarhammerEmpire
         {
             var go = new GameObject("BattleView");
             Battle = go.AddComponent<BattleView>();
-            Battle.Start(this, ev);
+            Battle.Init(this, ev);
             Mode = "map";
         }
 

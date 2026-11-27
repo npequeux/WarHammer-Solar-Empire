@@ -86,14 +86,14 @@ namespace WarhammerEmpire
                 for (int x = 0; x < w; x++)
                 {
                     float u = (float)x / w;
-                    float elev = Fbm(u * 7f, v * 4f, seed, 5) * 0.72f
-                               + Fbm(u * 19f, v * 11f, seed + 91, 4) * 0.28f;
+                    float elev = Fbm(u * 7f, v * 4f, seed, 3) * 0.72f
+                               + Fbm(u * 19f, v * 11f, seed + 91, 3) * 0.28f;
                     Color c = Color.Lerp(baseColor * 0.45f,
                         Color.Lerp(baseColor, Color.white * 0.85f, 0.35f),
                         Mathf.SmoothStep(0.25f, 0.78f, elev));
                     float iceAmount = Mathf.SmoothStep(0.80f, 0.96f, lat);
                     c = Color.Lerp(c, ice, iceAmount);
-                    float clouds = Fbm(u * 9f + 4f, v * 6f, seed + 211, 4);
+                    float clouds = Fbm(u * 9f + 4f, v * 6f, seed + 211, 3);
                     float cloudAmount = Mathf.SmoothStep(0.62f, 0.82f, clouds) * 0.45f;
                     c = Color.Lerp(c, cloud, cloudAmount);
                     px[y * w + x] = c;

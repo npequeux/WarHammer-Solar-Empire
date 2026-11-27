@@ -37,7 +37,7 @@ namespace WarhammerEmpire
         Vector3 _camTarget;
         bool _done;
 
-        public void Start(GameController controller, BattleEvent ev)
+        public void Init(GameController controller, BattleEvent ev)
         {
             Controller = controller;
             Event = ev;
