@@ -147,9 +147,9 @@ namespace WarhammerEmpire
             glow.transform.SetParent(root.transform, false);
             glow.AddComponent<MeshFilter>().sharedMesh = Quad();
             var gm = new Material(_glowMat);
-            gm.color = new Color(s.StarColor.r, s.StarColor.g, s.StarColor.b, 0.85f);
+            gm.color = new Color(s.StarColor.r, s.StarColor.g, s.StarColor.b, 0.55f);
             glow.AddComponent<MeshRenderer>().sharedMaterial = gm;
-            glow.transform.localScale = Vector3.one * 2.6f;
+            glow.transform.localScale = Vector3.one * 1.9f;
             _glows.Add(glow.transform);
 
             // Planets and rings.
@@ -184,9 +184,9 @@ namespace WarhammerEmpire
                 halo.transform.SetParent(planet.transform, false);
                 halo.AddComponent<MeshFilter>().sharedMesh = Quad();
                 var hm = new Material(_glowMat);
-                hm.color = new Color(p.Color.r, p.Color.g, p.Color.b, 0.35f);
+                hm.color = new Color(p.Color.r, p.Color.g, p.Color.b, 0.22f);
                 halo.AddComponent<MeshRenderer>().sharedMaterial = hm;
-                halo.transform.localScale = Vector3.one * 3.2f;
+                halo.transform.localScale = Vector3.one * 2.3f;
                 _glows.Add(halo.transform);
 
                 if (p.Size > 0.19f)
@@ -265,6 +265,7 @@ namespace WarhammerEmpire
                 string type = f.Ships.Count > 0
                     ? f.Ships.OrderByDescending(kv => kv.Value).First().Key : "frigate";
                 var mesh = ProceduralAssets.Ship(type);
+                Color c = State.FactionColor(f.Owner);
                 int count = Mathf.Min(4, f.Ships.Values.Sum());
                 for (int i = 0; i < count; i++)
                 {
@@ -272,12 +273,52 @@ namespace WarhammerEmpire
                     ship.transform.SetParent(root.transform, false);
                     ship.AddComponent<MeshFilter>().sharedMesh = mesh;
                     var mat = new Material(_shipMat);
-                    Color c = State.FactionColor(f.Owner);
                     mat.SetColor("_Tint", new Color(c.r * 1.8f, c.g * 1.8f, c.b * 1.8f));
                     ship.AddComponent<MeshRenderer>().sharedMaterial = mat;
-                    ship.transform.localScale = Vector3.one * 0.22f;
-                    ship.transform.localRotation = Quaternion.Euler(0, i * 90f, 0);
+                    float a = i * Mathf.PI * 2 / Mathf.Max(1, count) + f.Id * 0.7f;
+                    ship.transform.localPosition = new Vector3(
+                        Mathf.Cos(a) * 1.15f, 0.62f + i * 0.12f,
+                        Mathf.Sin(a) * 1.15f);
+                    ship.transform.localScale = Vector3.one * 0.95f;
+                    ship.transform.localRotation = Quaternion.Euler(0, -a * Mathf.Rad2Deg, 0);
+
+                    var engine = new GameObject("Engine Light");
+                    engine.transform.SetParent(ship.transform, false);
+                    engine.transform.localPosition = new Vector3(-1.2f, 0, 0);
+                    engine.transform.localRotation = Quaternion.Euler(0, 0, 90);
+                    engine.AddComponent<MeshFilter>().sharedMesh = ProceduralAssets.Quad();
+                    var em = new Material(Shader.Find("Warhammer/UnlitColor"));
+                    em.mainTexture = ProceduralAssets.Glow();
+                    em.color = new Color(1f, 0.78f, 0.4f, 0.85f);
+                    engine.AddComponent<MeshRenderer>().sharedMaterial = em;
+                    engine.transform.localScale = new Vector3(0.75f, 0.75f, 1);
+
+                    var wake = new GameObject("Wake");
+                    var wl = wake.AddComponent<LineRenderer>();
+                    wl.useWorldSpace = false;
+                    wl.positionCount = 5;
+                    wl.startWidth = 0.09f;
+                    wl.endWidth = 0.01f;
+                    wl.material = new Material(Shader.Find("Sprites/Default"));
+                    wl.startColor = new Color(c.r, c.g, c.b, 0.8f);
+                    wl.endColor = new Color(c.r, c.g, c.b, 0f);
+                    for (int k = 0; k < 5; k++)
+                        wl.SetPosition(k, new Vector3(-1.4f - k * 0.55f, 0, 0));
                 }
+                var marker = new GameObject("Fleet Marker");
+                marker.transform.SetParent(root.transform, false);
+                var mlr = marker.AddComponent<LineRenderer>();
+                mlr.useWorldSpace = false;
+                mlr.positionCount = 33;
+                for (int k = 0; k <= 32; k++)
+                {
+                    float a = k * Mathf.PI * 2 / 32;
+                    mlr.SetPosition(k, new Vector3(Mathf.Cos(a) * 1.55f, 0,
+                        Mathf.Sin(a) * 1.55f));
+                }
+                mlr.startWidth = mlr.endWidth = 0.025f;
+                mlr.material = new Material(Shader.Find("Sprites/Default"));
+                mlr.startColor = mlr.endColor = new Color(c.r, c.g, c.b, 0.7f);
                 UpdateFleetPositions();
             }
         }
@@ -377,6 +418,12 @@ namespace WarhammerEmpire
                 r * Mathf.Sin(_yaw));
             _cam.transform.position = eye;
             _cam.transform.LookAt(_target);
+        }
+
+        public Vector3 FleetWorld(int fleetId)
+        {
+            var f = State.GetFleet(fleetId);
+            return f == null ? Vector3.zero : State.System(f.System).WorldPos;
         }
 
         public void Focus(int sid, float distance = 4f)

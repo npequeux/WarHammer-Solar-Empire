@@ -74,7 +74,7 @@ namespace WarhammerEmpire
                                 : 6f + (index % 3) * 1.15f;
                             float z = ((index * 3) % 7 - 3) * 1.4f;
                             go.transform.position = new Vector3(x, 0, z);
-                            go.transform.localScale = Vector3.one * 0.55f;
+                            go.transform.localScale = Vector3.one * 0.78f;
                             var ship = new Combatant
                             {
                                 Go = go, FleetId = fid, Owner = fleet.Owner,
@@ -145,17 +145,17 @@ namespace WarhammerEmpire
             em.mainTexture = ProceduralAssets.Glow();
             em.color = new Color(1f, 0.75f, 0.35f, 0.9f);
             engine.AddComponent<MeshRenderer>().sharedMaterial = em;
-            engine.transform.localScale = new Vector3(0.9f, 0.9f, 1);
+            engine.transform.localScale = new Vector3(0.7f, 0.7f, 1);
             ship.EngineGlow = engine;
 
             if (ship.MaxShield > 0)
             {
                 var bubble = new GameObject("Shield Bubble");
                 bubble.transform.SetParent(ship.Go.transform, false);
-                bubble.transform.localScale = Vector3.one * 2.1f;
+                bubble.transform.localScale = Vector3.one * 1.45f;
                 bubble.AddComponent<MeshFilter>().sharedMesh = ProceduralAssets.Sphere();
                 var bm = new Material(Shader.Find("Warhammer/Atmosphere"));
-                bm.SetColor("_Color", new Color(faction.r, faction.g, faction.b, 0.55f));
+                bm.SetColor("_Color", new Color(faction.r, faction.g, faction.b, 0.30f));
                 bubble.AddComponent<MeshRenderer>().sharedMaterial = bm;
                 ship.ShieldBubble = bubble;
             }
@@ -335,13 +335,13 @@ namespace WarhammerEmpire
             if (s.EngineGlow != null)
             {
                 float pulse = 0.85f + Mathf.Sin(_time * 9 + s.FleetId) * 0.18f;
-                s.EngineGlow.transform.localScale = new Vector3(0.9f * pulse,
-                    0.9f * pulse, 1);
+                s.EngineGlow.transform.localScale = new Vector3(0.7f * pulse,
+                    0.7f * pulse, 1);
             }
             if (s.ShieldBubble != null)
             {
                 float active = s.MaxShield > 0 ? s.Shield / s.MaxShield : 0;
-                s.ShieldBubble.transform.localScale = Vector3.one * (1.8f + active * 0.35f);
+                s.ShieldBubble.transform.localScale = Vector3.one * (1.25f + active * 0.25f);
             }
             if (s.HitLife > 0)
             {

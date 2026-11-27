@@ -56,6 +56,7 @@ namespace WarhammerEmpire
                 DrawTopBar();
                 DrawSidebar();
                 DrawBottom();
+                DrawFleetLabels();
                 if (Controller.Mode == "tech") DrawTech();
                 if (Controller.Mode == "help") DrawHelp();
                 if (Controller.Mode == "gameover") DrawGameOver();
@@ -231,6 +232,28 @@ namespace WarhammerEmpire
                     Controller.Mode = "tech";
                 if (GUI.Button(new Rect(W - 186, by, 170, 28), "FIELD MANUAL", _button))
                     Controller.Mode = "help";
+            }
+        }
+
+        void DrawFleetLabels()
+        {
+            if (Controller.Galaxy == null || Camera.main == null) return;
+            float sx = Screen.width / W, sy = Screen.height / H;
+            foreach (var f in Controller.State.Fleets.Values)
+            {
+                Vector3 p = Camera.main.WorldToScreenPoint(Controller.Galaxy.FleetWorld(f.Id));
+                if (p.z <= 0) continue;
+                float x = p.x / sx, y = H - p.y / sy;
+                if (x < 40 || x > W - 380 || y < 60 || y > H - 60) continue;
+                Color c = Controller.State.FactionColor(f.Owner);
+                Rect(x - 54, y - 18, 108, 30, new Color(0.03f, 0.05f, 0.09f, 0.82f));
+                Rect(x - 54, y - 18, 2, 30, c);
+                GUI.Label(new Rect(x - 46, y - 17, 96, 16),
+                    GameData.Factions[f.Owner].ShortName + " FLEET",
+                    _small);
+                string comp = string.Join(" ", f.Ships.Select(kv =>
+                    kv.Key.Substring(0, 2).ToUpper() + "x" + kv.Value));
+                GUI.Label(new Rect(x - 46, y - 2, 96, 16), comp, _small);
             }
         }
 
