@@ -5,4 +5,6 @@ shots/
 assets/generated/
 dist/
 build/
+Builds/
+Installer/*.exe
 *.egg-info/

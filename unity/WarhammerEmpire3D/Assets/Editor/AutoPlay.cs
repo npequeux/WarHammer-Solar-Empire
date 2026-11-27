@@ -1,5 +1,6 @@
 #if UNITY_EDITOR
 using UnityEditor;
+using UnityEngine;
 
 namespace WarhammerEmpire.EditorTools
 {
@@ -17,6 +18,11 @@ namespace WarhammerEmpire.EditorTools
 
         static void TryPlay()
         {
+            if (Application.isBatchMode)
+            {
+                EditorApplication.update -= TryPlay;
+                return;
+            }
             if (EditorApplication.isPlayingOrWillChangePlaymode)
             {
                 EditorApplication.update -= TryPlay;
